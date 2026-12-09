@@ -1,6 +1,6 @@
 import { ThemeToggle } from "./theme-toggle";
 
-export default function Home() {
+export default async function Home() {
   return (
     <div className="mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-12">
       <header className="flex items-center justify-between border-b border-line py-5">
