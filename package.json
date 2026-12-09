@@ -12,6 +12,8 @@
     "@base-ui/react": "^1.9.0",
     "@hugeicons/core-free-icons": "^4.4.0",
     "@hugeicons/react": "^1.1.10",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "next": "16.5.0",
@@ -27,6 +29,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "supabase": "^3.5.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
