@@ -120,3 +120,17 @@
     @apply font-sans;
   }
 }
+
+@layer components {
+  .diary-prose {
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  .diary-eyebrow {
+    @apply font-mono text-xs tracking-widest text-muted uppercase;
+  }
+
+  .diary-control {
+    @apply min-h-9 rounded-md border border-control-border bg-surface px-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+}
