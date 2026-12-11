@@ -16,6 +16,23 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Local private vault prototype
+
+Open **Private vault** from the diary navigation. The vault is separate from the unencrypted guest diary. It stores encrypted entries (including their dates) in IndexedDB and sends nothing to Supabase. It requires a secure context and a passkey provider that supports WebAuthn PRF with user verification. Your device controls its PIN, biometrics, and failed-attempt policy; Dayfold has no six-digit PIN fallback. This does not protect an unlocked diary or protect against a compromised Dayfold page.
+
+Save the displayed recovery code separately from the encrypted backup, and download a fresh backup after edits. To recover on another device, open the vault in a browser profile without an existing vault, choose **Restore an encrypted backup instead**, and enroll a compatible passkey. Restore does not sync the copies. If you lose browser data without both a backup and its code, Dayfold cannot recover it for you.
+
+### Verification
+
+The crypto tests use the built-in Node test runner and real Web Crypto (Node 22+). Compile them to a temporary directory before running:
+
+```bash
+build_dir=$(mktemp -d)
+pnpm exec tsc --strict --skipLibCheck --target ES2022 --module commonjs --outDir "$build_dir" tests/vault-crypto.test.ts && node --test "$build_dir/tests/vault-crypto.test.js"
+```
+
+On each supported browser and passkey provider, verify setup and unlock, including denial and absent PRF support. Save a unique test sentence; check that no plaintext appears in the vault's IndexedDB record or in network requests. Lock and reload, then unlock and edit the same date. Export and restore on a second device (also try an incorrect code and confirm no vault is installed). Verify that browsing back doesn't revive an unlocked diary, and that a stale tab can't overwrite a newer save. Test unlocking with the vault page already loaded and the network disconnected; offline cold launch is not implemented.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
