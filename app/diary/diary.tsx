@@ -9,6 +9,7 @@ import { listGuestEntries, pruneExpiredGuestEntries, saveGuestEntry, type GuestE
 import { Desk } from "./desk";
 import { entryControlId } from "./diary-entries";
 import { DiaryIndex } from "./diary-index";
+import { EntryDatePicker } from "./entry-date-picker";
 import { Scrapbook } from "./scrapbook";
 
 const scrapbookOrderKey = "dayfold-scrapbook-order";
@@ -169,9 +170,16 @@ export function Diary({ journal }: { journal: GuestJournal }) {
             Write today
           </Button>
           <form onSubmit={goToDate} className="flex flex-wrap items-center gap-2">
-            <label htmlFor="diary-date" className="sr-only">Date to go to</label>
-            <input id="diary-date" type="date" min="0001-01-01" max={today || undefined} required disabled={!entries} value={dateInput} onChange={(event) => { setDateInput(event.target.value); setEmptyDate(undefined); setNotice(""); }} className="diary-control" />
-            <Button type="submit" variant="outline" disabled={!entries}>Go to date</Button>
+            <EntryDatePicker
+              value={dateInput}
+              disabled={!entries}
+              onChange={(date) => {
+                setDateInput(date);
+                setEmptyDate(undefined);
+                setNotice("");
+              }}
+            />
+            <Button type="submit" variant="outline" disabled={!entries || !dateInput}>Go to date</Button>
           </form>
         </div>
         {emptyDate && (

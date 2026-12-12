@@ -24,6 +24,8 @@ import {
 } from '@/utils/diary/vault-crypto';
 import { canTryVaultPasskey, enrollVaultPasskey, getVaultPrf } from '@/utils/diary/vault-passkey';
 
+import { EntryDatePicker } from '../entry-date-picker';
+
 type VaultStatus = 'loading' | 'new' | 'locked' | 'unavailable';
 type Session = { record: LocalVault; key: VaultKey; entries: VaultEntry[]; recoveryCode?: string };
 
@@ -351,18 +353,15 @@ function VaultEditor({
           saveEntry(date, draft ?? savedSentence);
         }}
       >
-        <label className="block">
-          Entry date
-          <input
-            className={inputClass}
-            type="date"
+        <div className="space-y-1">
+          <label htmlFor="vault-entry-date" className="block">Entry date</label>
+          <EntryDatePicker
+            id="vault-entry-date"
             value={date}
-            max={localEntryDate()}
-            required
             disabled={busy}
-            onChange={(event) => selectDate(event.target.value)}
+            onChange={selectDate}
           />
-        </label>
+        </div>
         <label className="block">
           What sentence would you keep from this day?
           <textarea
