@@ -32,9 +32,6 @@ export default function Home() {
           <Link href="/diary" className={buttonVariants({ size: "lg", className: "mt-5" })}>
             Open my diary
           </Link>
-          <p className="mt-3 text-sm text-muted">
-            Or try the <Link href="/diary/vault" className="underline underline-offset-4">encrypted local vault</Link>.
-          </p>
         </section>
       </main>
     </>

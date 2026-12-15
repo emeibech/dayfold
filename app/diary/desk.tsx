@@ -82,18 +82,13 @@ export function Desk({ journalTitle, entryDate, entry, onSave, onCancel }: DeskP
           maxLength={sentenceMaxLength}
           readOnly={isSaving}
           aria-invalid={status?.invalid}
-          aria-describedby="desk-retention desk-status"
+          aria-describedby="desk-storage desk-status"
           className="diary-prose min-w-0 rounded-md border border-control-border bg-background px-4 py-3 text-xl focus-visible:outline-2 focus-visible:outline-offset-2"
         />
         <div className="flex flex-wrap justify-between gap-x-4 text-xs text-muted">
-          <p id="desk-retention">Saved in this browser for up to 180 days.</p>
+          <p id="desk-storage">Saved only in this browser, not uploaded to Dayfold.</p>
           <span>{sentence.length}/{sentenceMaxLength}</span>
         </div>
-        {entry && (
-          <p className="text-xs text-muted">
-            Expires <time dateTime={new Date(entry.expiresAt).toISOString()}>{new Date(entry.expiresAt).toLocaleDateString()}</time>.
-          </p>
-        )}
         <p id="desk-status" role="status" className="text-sm text-muted">
           {isSaving ? "Saving…" : status?.message}
         </p>

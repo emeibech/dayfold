@@ -16,9 +16,19 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## Local private vault prototype
+## Guest diary
 
-Open **Private vault** from the diary navigation. The vault is separate from the unencrypted guest diary. It stores encrypted entries (including their dates) in IndexedDB and sends nothing to Supabase. It requires a secure context and a passkey provider that supports WebAuthn PRF with user verification. Your device controls its PIN, biometrics, and failed-attempt policy; Dayfold has no six-digit PIN fallback. This does not protect an unlocked diary or protect against a compromised Dayfold page.
+Open **My Diary** (`/diary`) to write without an account. Guest entries are stored unencrypted in IndexedDB in the browser you used, not in the Dayfold database. They do not expire, but clearing site data or browser eviction can remove them. Other browsers and devices cannot access them. Account-based encrypted sync and explicit guest import are not available yet.
+
+### Verify the retention upgrade
+
+1. In a disposable browser profile, use the previous build to save an entry in My Diary and another in a custom journal. Close the old app tabs. In browser developer tools, set each row’s `expiresAt` to a timestamp in the past without reopening the previous build. Note the record IDs.
+2. Open the new build on the same origin. Reload and confirm both entries are still visible in their original journals. Edit one and reload again. Confirm the edit retains its record ID and that neither the expiry field nor its index remains in `dayfold-guest`.
+3. Save a new entry and confirm no network request carries diary content. Open the same URL in a fresh browser profile and verify none of the guest journals’ entries are present there.
+
+## Legacy local vault prototype
+
+The prototype is no longer linked from My Diary. Existing prototype users can still open `/diary/vault` to access or back up their encrypted entries. This is local storage, not account sync. It requires a secure context and a passkey provider that supports WebAuthn PRF with user verification. Your device controls its PIN, biometrics, and failed-attempt policy; Dayfold has no six-digit PIN fallback. This does not protect an unlocked diary or protect against a compromised Dayfold page.
 
 Save the displayed recovery code separately from the encrypted backup, and download a fresh backup after edits. To recover on another device, open the vault in a browser profile without an existing vault, choose **Restore an encrypted backup instead**, and enroll a compatible passkey. Restore does not sync the copies. If you lose browser data without both a backup and its code, Dayfold cannot recover it for you.
 
