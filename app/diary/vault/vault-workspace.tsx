@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { flushSync } from 'react-dom';
 
 import { Button } from '@/components/ui/button';
-import { formatEntryDate, isWritableEntryDate, localEntryDate } from '@/utils/diary/entry-date';
+import { Timeline } from '@/components/ui/timeline';
+import { isWritableEntryDate, localEntryDate } from '@/utils/diary/entry-date';
 import {
   readLocalVault,
   readVaultEntries,
@@ -13,6 +14,7 @@ import {
   type VaultEntry,
 } from '@/utils/diary/local-vault';
 import { sentenceMaxLength, validateSentence } from '@/utils/diary/sentence';
+import { ScrapbookEntry } from '../scrapbook-entry';
 import {
   createVault,
   maxVaultBackupBytes,
@@ -214,9 +216,9 @@ export function VaultWorkspace() {
   }
 
   return (
-    <section className="mx-auto max-w-3xl space-y-5">
-      <h1 className="diary-prose text-4xl">Private vault</h1>
-      <p className="text-sm text-muted">
+    <section className="space-y-6">
+      <h1 className="diary-prose text-title leading-tight">Private vault</h1>
+      <p className="max-w-[65ch] text-sm text-muted">
         An experimental diary stored encrypted in this browser. No account, sync, or sharing. The
         separate guest diary is not encrypted.
       </p>
@@ -225,7 +227,7 @@ export function VaultWorkspace() {
         <p>The vault needs a secure connection and a browser with passkey support.</p>
       )}
       {status === 'new' && (
-        <div className="space-y-4 rounded-3xl border border-line bg-surface p-5">
+        <div className="max-w-[65ch] space-y-4">
           <p>
             Use a compatible passkey to unlock with your device PIN or biometrics. Some devices ask
             twice during setup.
@@ -233,7 +235,7 @@ export function VaultWorkspace() {
           <Button type="button" disabled={busy} onClick={startVault}>
             Set up device unlock
           </Button>
-          <details className="border-t border-line pt-3">
+          <details className="pt-3">
             <summary className="cursor-pointer">Restore an encrypted backup instead</summary>
             <form className="mt-4 space-y-3" onSubmit={restore}>
               <label className="block">
@@ -346,7 +348,7 @@ function VaultEditor({
   return (
     <>
       <form
-        className="space-y-4 rounded-3xl border border-line bg-surface p-5"
+        className="max-w-[70ch] space-y-4"
         autoComplete="off"
         onSubmit={(event) => {
           event.preventDefault();
@@ -381,30 +383,15 @@ function VaultEditor({
           Save before locking or leaving. Unsaved text is not kept.
         </p>
       </form>
-      <h2 className="diary-prose text-2xl">Scrapbook</h2>
+      <h2 className="diary-prose pt-entry text-section leading-tight">Scrapbook</h2>
       {entries.length === 0 ? (
         <p className="text-sm text-muted">No entries yet.</p>
       ) : (
-        <ul className="space-y-3">
+        <Timeline>
           {entries.map((entry) => (
-            <li key={entry.date} className="rounded-xl border border-line bg-surface p-4">
-              <time dateTime={entry.date} className="text-sm text-muted">
-                {formatEntryDate(entry.date, { dateStyle: 'medium' })}
-              </time>
-              <p className="diary-prose my-2 wrap-break-word text-xl">{entry.sentence}</p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={busy}
-                onClick={() => selectDate(entry.date)}
-                aria-label={`Edit entry from ${entry.date}`}
-              >
-                Edit
-              </Button>
-            </li>
+            <ScrapbookEntry key={entry.date} date={entry.date} sentence={entry.sentence} disabled={busy} onEdit={selectDate} />
           ))}
-        </ul>
+        </Timeline>
       )}
     </>
   );

@@ -124,16 +124,18 @@ export function Desk({ journalTitle, entryDate, entry, onSave, onCancel }: DeskP
   return (
     <section
       aria-labelledby="desk-title"
-      className="mx-auto max-w-2xl rounded-2xl border border-line bg-surface p-6 sm:p-10"
+      className="grid grid-cols-1 items-start gap-entry lg:grid-cols-[1fr_minmax(0,2fr)]"
     >
-      <p className="diary-eyebrow wrap-break-word">{journalTitle} / Desk</p>
-      <h1 id="desk-title" className="diary-prose mt-3 text-3xl sm:text-4xl">
-        {entry ? 'Edit your entry' : 'A sentence for this day'}
-      </h1>
-      <p className="mt-2 text-sm text-muted">
-        <time dateTime={entryDate}>{dateLabel}</time>
-      </p>
-      <form onSubmit={handleSubmit} className="mt-8 grid gap-3">
+      <header>
+        <p className="diary-eyebrow wrap-anywhere">{journalTitle} / Desk</p>
+        <h1 id="desk-title" className="diary-prose mt-3 text-section leading-tight">
+          {entry ? 'Edit your entry' : 'A sentence for this day'}
+        </h1>
+        <p className="mt-2 text-sm text-muted">
+          <time dateTime={entryDate}>{dateLabel}</time>
+        </p>
+      </header>
+      <form onSubmit={handleSubmit} className="grid min-w-0 grid-cols-1 gap-3">
         <label htmlFor="desk-sentence" className="text-sm font-medium">
           What sentence would you keep from this day?
         </label>
@@ -156,7 +158,7 @@ export function Desk({ journalTitle, entryDate, entry, onSave, onCancel }: DeskP
           readOnly={isSaving}
           aria-invalid={status?.invalid}
           aria-describedby="desk-storage desk-status"
-          className="diary-prose field-sizing-content min-h-[calc(2lh+var(--spacing)*6+2px)] max-h-[calc(5lh+var(--spacing)*6+2px)] w-full min-w-0 resize-none overflow-y-auto rounded-md border border-control-border bg-background px-4 py-3 text-2xl/relaxed focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="diary-prose field-sizing-content min-h-[calc(2lh+var(--spacing)*6+2px)] max-h-[calc(5lh+var(--spacing)*6+2px)] w-full min-w-0 resize-none overflow-y-auto rounded-md border border-control-border bg-background px-4 py-3 text-sentence leading-relaxed wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2"
         />
         <div className="flex flex-wrap justify-between gap-x-4 text-xs text-muted">
           <p id="desk-storage">Saved only in this browser, not uploaded to Dayfold.</p>
@@ -171,7 +173,7 @@ export function Desk({ journalTitle, entryDate, entry, onSave, onCancel }: DeskP
           <Button type="submit" size="lg" disabled={isSaving}>
             Save entry
           </Button>
-          <Button type="button" variant="ghost" size="lg" onClick={onCancel} disabled={isSaving}>
+          <Button type="button" variant="outline" size="lg" onClick={onCancel} disabled={isSaving}>
             Cancel
           </Button>
           {status?.canCopy && (

@@ -1,10 +1,12 @@
 'use client';
 
+import { Add01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type SubmitEvent } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   createGuestJournal,
@@ -80,15 +82,18 @@ export function DiaryWorkspace({ diaryId = defaultGuestJournal.id }: { diaryId?:
     <>
       <nav
         aria-label="Journals"
-        className="mx-auto mb-6 flex max-w-3xl flex-wrap items-start justify-between gap-3 border-b border-line pb-3"
+        className="mb-entry flex flex-wrap items-start justify-between gap-3"
       >
-        <ul className="flex flex-wrap items-center gap-2">
+        <ul className="flex min-w-0 flex-wrap items-center gap-2 wrap-anywhere">
           {(journals ?? [defaultGuestJournal]).map((item) => (
-            <li key={item.id}>
+            <li key={item.id} className="min-w-0 max-w-full">
               <Link
                 href={journalHref(item)}
                 aria-current={item.id === diaryId ? 'page' : undefined}
-                className="inline-block break-all rounded-md px-3 py-2 text-sm text-muted hover:bg-secondary focus-visible:outline-2 aria-[current=page]:bg-secondary aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+                className={buttonVariants({
+                  variant: item.id === diaryId ? 'default' : 'outline',
+                  className: 'py-2',
+                })}
               >
                 {item.title}
               </Link>
@@ -97,13 +102,13 @@ export function DiaryWorkspace({ diaryId = defaultGuestJournal.id }: { diaryId?:
         </ul>
         {journals && (
           <Popover>
-            <PopoverTrigger render={<Button variant="ghost" />}>
+            <PopoverTrigger render={<Button variant="outline" />}>
+              <HugeiconsIcon icon={Add01Icon} data-icon="inline-start" aria-hidden="true" />
               New journal
             </PopoverTrigger>
             <PopoverContent
               align="end"
               aria-label="New journal"
-              className="max-w-(--available-width)"
             >
               <form onSubmit={handleCreate} className="grid gap-2">
                 <label htmlFor="journal-title" className="text-sm font-medium">
@@ -116,7 +121,7 @@ export function DiaryWorkspace({ diaryId = defaultGuestJournal.id }: { diaryId?:
                   value={title}
                   disabled={isCreating}
                   onChange={(event) => setTitle(event.target.value)}
-                  className="diary-control w-full"
+                  className="diary-control w-full min-w-0"
                 />
                 <Button type="submit" disabled={isCreating}>
                   {isCreating ? 'Creating…' : 'Create journal'}
@@ -134,12 +139,12 @@ export function DiaryWorkspace({ diaryId = defaultGuestJournal.id }: { diaryId?:
       {journal ? (
         <Diary key={journal.id} journal={journal} />
       ) : (
-        <section className="mx-auto max-w-3xl">
+        <section>
           {loadFailed ? (
             <p role="alert">Couldn’t load journals from this browser.</p>
           ) : journals ? (
             <>
-              <h1 className="diary-prose text-3xl">Journal not found</h1>
+              <h1 className="diary-prose text-section leading-tight">Journal not found</h1>
               <p className="mt-2 text-sm text-muted">
                 This journal isn’t available in this browser. Pick another journal above.
               </p>

@@ -61,6 +61,26 @@
   }
 }
 
+/* Numeric spacing utilities also size icons, calendar cells and the Desk field. */
+@theme {
+  --spacing: clamp(0.25rem, 0.19rem + 0.09vw, 0.4375rem);
+  --spacing-entry: clamp(2.75rem, 1.5rem + 2.6vw, 8rem);
+  --spacing-section: clamp(4.5rem, 2rem + 5vw, 14rem);
+  --text-xs: clamp(0.75rem, 0.625rem + 0.32vw, 1.375rem);
+  --text-sm: clamp(0.9375rem, 0.75rem + 0.36vw, 1.625rem);
+  --text-base: clamp(1rem, 0.8rem + 0.4vw, 1.875rem);
+  --text-lg: clamp(1.125rem, 0.9rem + 0.5vw, 2.125rem);
+  --text-section: clamp(1.5rem, 1.125rem + 1vw, 3.5rem);
+  --text-sentence: clamp(1.5rem, 1rem + 1.15vw, 3.875rem);
+  --text-reading: clamp(1.75rem, 1rem + 1.67vw, 5rem);
+  --text-title: clamp(2.5rem, 1.75rem + 2.65vw, 8rem);
+  --text-display: clamp(2.75rem, 1.75rem + 3.75vw, 11rem);
+}
+
+@utility gutter {
+  padding-inline: clamp(1rem, 10vw - 1.5rem, 10vw);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -114,7 +134,10 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-base text-foreground;
+  }
+  :focus-visible {
+    outline-color: var(--foreground);
   }
   html {
     @apply font-sans;
@@ -122,6 +145,30 @@
 }
 
 @layer components {
+  .scrapbook-entry {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_1fr] gap-x-2 gap-y-5 py-6;
+    grid-template-areas: "date edit" "sentence sentence";
+    min-height: 50vh;
+    min-height: 50svh;
+
+    @variant lg {
+      @apply grid-cols-[minmax(0,1fr)_minmax(0,4fr)_minmax(0,1fr)] gap-x-0;
+      grid-template-areas: "date . edit" ". sentence .";
+    }
+  }
+
+  .diary-sentence {
+    @apply max-w-[48ch] text-reading leading-snug wrap-anywhere;
+    grid-area: sentence;
+    font-family: var(--font-entry), Georgia, "Times New Roman", serif;
+  }
+
+  [data-slot="popover-content"] {
+    max-width: var(--available-width);
+    max-height: var(--available-height);
+    overflow: auto;
+  }
+
   .diary-prose {
     font-family: Georgia, "Times New Roman", serif;
   }
@@ -131,6 +178,6 @@
   }
 
   .diary-control {
-    @apply min-h-9 rounded-md border border-control-border bg-surface px-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2;
+    @apply min-h-11 rounded-md border border-control-border bg-surface px-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2;
   }
 }

@@ -8,7 +8,7 @@ export default function SpecificDiaryPage({ params }: SpecificDiaryPageProps) {
   return (
     <Suspense
       fallback={
-        <section className="mx-auto max-w-3xl">
+        <section>
           <p role="status" className="text-sm text-muted">Opening your diary…</p>
         </section>
       }

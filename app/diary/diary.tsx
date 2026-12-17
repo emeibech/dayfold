@@ -71,7 +71,13 @@ export function Diary({ journal }: { journal: GuestJournal }) {
 
   useEffect(() => {
     if (!focusRequest) return;
-    (document.getElementById(focusRequest.id) ?? document.getElementById('write-today'))?.focus();
+    const target = document.getElementById(focusRequest.id) ?? document.getElementById('write-today');
+    const article = target?.closest('article');
+    target?.focus({ preventScroll: !!article });
+    if (article) {
+      // Show the sentence with its Edit control, even when the entry is taller than the screen.
+      article.scrollIntoView({ block: article.offsetHeight > window.innerHeight ? 'start' : 'center' });
+    }
   }, [focusRequest]);
 
   function openDesk(date: string, returnFocus: string) {
@@ -138,19 +144,21 @@ export function Diary({ journal }: { journal: GuestJournal }) {
   const selectedYear = indexYear ?? entries?.[0]?.entryDate.slice(0, 4) ?? todayYear;
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <section aria-labelledby="diary-title" className="border-b border-line pb-6">
-        <p className="diary-eyebrow flex items-center gap-2">
-          <span aria-hidden="true" className="size-2 rounded-full bg-accent" /> Guest · this browser
-        </p>
-        <h1
-          id="diary-title"
-          className="diary-prose mt-3 text-5xl tracking-tight wrap-break-word sm:text-6xl"
-        >
-          {journal.title}
-        </h1>
-        <p className="mt-2 text-sm text-muted">Your day in a sentence.</p>
-        <aside className="mt-4 rounded-lg border border-line bg-surface p-3 text-sm">
+    <div>
+      <section aria-labelledby="diary-title" className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-entry">
+        <div>
+          <p className="diary-eyebrow flex items-center gap-2">
+            <span aria-hidden="true" className="size-2 rounded-full bg-accent" /> Guest · this browser
+          </p>
+          <h1
+            id="diary-title"
+            className="diary-prose mt-3 text-title leading-tight tracking-tight wrap-anywhere"
+          >
+            {journal.title}
+          </h1>
+          <p className="mt-2 text-sm text-muted">Your day in a sentence.</p>
+        </div>
+        <aside className="max-w-[58ch] text-sm leading-relaxed lg:row-span-2 lg:justify-self-end">
           <p className="font-medium">Saved in this browser only</p>
           <p className="mt-1 text-muted">
             Your guest diary is stored unencrypted in this browser on this device, not in Dayfold’s
@@ -162,7 +170,7 @@ export function Diary({ journal }: { journal: GuestJournal }) {
             yet.
           </p>
         </aside>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button
             id="write-today"
             type="button"
@@ -188,7 +196,7 @@ export function Diary({ journal }: { journal: GuestJournal }) {
           </form>
         </div>
         {emptyDate && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-3">
+          <div className="flex flex-wrap items-center gap-3 lg:col-span-2">
             <p className="text-sm text-muted">
               No entry for{' '}
               <time dateTime={emptyDate}>{formatEntryDate(emptyDate, { dateStyle: 'long' })}</time>{' '}
@@ -206,15 +214,15 @@ export function Diary({ journal }: { journal: GuestJournal }) {
         )}
       </section>
 
-      <div className="my-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-section mb-entry flex flex-wrap items-center justify-between gap-3">
         <div
           role="group"
           aria-label="Diary view"
-          className="inline-flex gap-1 rounded-full border border-line bg-surface p-1"
+          className="inline-flex flex-wrap gap-1 rounded-3xl border border-control-border p-1"
         >
           <Button
             type="button"
-            variant={view === 'scrapbook' ? 'secondary' : 'ghost'}
+            variant={view === 'scrapbook' ? 'default' : 'ghost'}
             aria-pressed={view === 'scrapbook'}
             onClick={() => setView('scrapbook')}
           >
@@ -222,7 +230,7 @@ export function Diary({ journal }: { journal: GuestJournal }) {
           </Button>
           <Button
             type="button"
-            variant={view === 'index' ? 'secondary' : 'ghost'}
+            variant={view === 'index' ? 'default' : 'ghost'}
             aria-pressed={view === 'index'}
             onClick={() => setView('index')}
           >
