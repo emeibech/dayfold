@@ -9,6 +9,7 @@
   --foreground: light-dark(#1c1a17, #f0ece4);
   --muted: light-dark(#605a50, #aaa196);
   --accent: #ffb38a;
+  --timeline-fill: light-dark(#8b5035, var(--accent));
   --on-accent: #1c1a17;
   --line: light-dark(#e0d9cf, #322e29);
   --control-border: light-dark(#8c8275, #888174);
@@ -87,6 +88,7 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-timeline-fill: var(--timeline-fill);
   --color-on-accent: var(--on-accent);
   --color-line: var(--line);
   --color-control-border: var(--control-border);

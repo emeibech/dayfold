@@ -14,7 +14,7 @@ export function Timeline({ children }: { children: ReactNode }) {
     <div ref={container} className="relative">
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-2 w-px -translate-x-1/2 bg-line">
         <motion.div
-          className="h-full origin-top bg-accent motion-reduce:hidden"
+          className="h-full origin-top bg-timeline-fill motion-reduce:hidden"
           style={{ scaleY: scrollYProgress }}
         />
       </div>
