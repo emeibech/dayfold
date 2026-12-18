@@ -1,6 +1,6 @@
 import { PencilEdit02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { PT_Serif } from 'next/font/google';
+import { Kalam } from 'next/font/google';
 
 import { Button } from '@/components/ui/button';
 import { TimelineLabel } from '@/components/ui/timeline';
@@ -8,7 +8,7 @@ import { formatEntryDate } from '@/utils/diary/entry-date';
 
 import { entryControlId } from './diary-entries';
 
-const ptSerif = PT_Serif({
+const kalam = Kalam({
   weight: '400',
   subsets: ['latin'],
   variable: '--font-entry',
@@ -62,7 +62,7 @@ export function ScrapbookEntry({ date, sentence, onEdit, disabled }: ScrapbookEn
           />
           Edit
         </Button>
-        <p className={`${ptSerif.variable} diary-sentence self-center pl-7 lg:pl-0`}>{sentence}</p>
+        <p className={`${kalam.variable} diary-sentence self-center pl-7 lg:pl-0`}>{sentence}</p>
       </article>
     </li>
   );
