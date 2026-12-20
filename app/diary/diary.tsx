@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type SubmitEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { formatEntryDate, isWritableEntryDate, localEntryDate } from '@/utils/diary/entry-date';
 import {
-  listGuestEntries,
+  listGuestDates,
+  getGuestEntry,
   saveGuestEntry,
   type GuestEntry,
   type GuestJournal,
@@ -15,31 +16,36 @@ import { Desk } from './desk';
 import { entryControlId } from './diary-entries';
 import { DiaryIndex } from './diary-index';
 import { EntryDatePicker } from './entry-date-picker';
-import { Scrapbook } from './scrapbook';
-import { setScrapbookOrder, useScrapbookOrder } from './scrapbook-order';
+import { DiaryTimeline } from './diary-timeline';
+import { setTimelineOrder, useTimelineOrder } from './timeline-order';
+import type { PhotoDraft } from '@/utils/diary/photos';
 
 export function Diary({ journal }: { journal: GuestJournal }) {
   const journalId = journal.id;
-  const [entries, setEntries] = useState<GuestEntry[]>();
+  const [dates, setDates] = useState<string[]>();
   const [loadFailed, setLoadFailed] = useState(false);
   const [today, setToday] = useState('');
-  const [view, setView] = useState<'scrapbook' | 'index'>('scrapbook');
-  const order = useScrapbookOrder();
+  const [view, setView] = useState<'timeline' | 'index'>('timeline');
+  const order = useTimelineOrder();
+  const orderedDates = useMemo(() => order === 'asc' ? dates?.slice().reverse() : dates, [dates, order]);
   const [indexYear, setIndexYear] = useState<string>();
   const [dateInput, setDateInput] = useState('');
   const [emptyDate, setEmptyDate] = useState<string>();
   const [desk, setDesk] = useState<{ date: string; entry?: GuestEntry; returnFocus: string }>();
   const [notice, setNotice] = useState('');
-  const [focusRequest, setFocusRequest] = useState<{ id: string }>();
+  const [focusRequest, setFocusRequest] = useState<{ id: string; date?: string }>();
+  const clearFocus = useCallback(() => setFocusRequest(undefined), []);
+  const lookup = useRef(0);
   const refreshGeneration = useRef(0);
 
   const loadEntries = useCallback(() => {
     const generation = ++refreshGeneration.current;
 
-    return listGuestEntries(journalId).then(
-      (savedEntries) => {
+    return listGuestDates(journalId).then(
+      (savedDates) => {
         if (generation !== refreshGeneration.current) return;
-        setEntries(savedEntries);
+        setDates(savedDates);
+        setLoadFailed(false);
         setToday(localEntryDate());
       },
       () => {
@@ -70,23 +76,25 @@ export function Diary({ journal }: { journal: GuestJournal }) {
   }, [loadEntries, refreshDiary]);
 
   useEffect(() => {
-    if (!focusRequest) return;
-    const target = document.getElementById(focusRequest.id) ?? document.getElementById('write-today');
-    const article = target?.closest('article');
-    target?.focus({ preventScroll: !!article });
-    if (article) {
-      // Show the sentence with its Edit control, even when the entry is taller than the screen.
-      article.scrollIntoView({ block: article.offsetHeight > window.innerHeight ? 'start' : 'center' });
-    }
-  }, [focusRequest]);
+    if (!focusRequest || focusRequest.date) return;
+    document.getElementById(focusRequest.id)?.focus();
+    clearFocus();
+  }, [focusRequest, clearFocus]);
 
-  function openDesk(date: string, returnFocus: string) {
-    const entry = entries?.find((candidate) => candidate.entryDate === date);
-    setNotice('');
-    setDesk({ date, entry, returnFocus });
+  async function openDesk(date: string, returnFocus: string) {
+    const request = ++lookup.current;
+    try {
+      const entry = await getGuestEntry(journalId, date);
+      if (request !== lookup.current) return;
+      clearFocus();
+      setNotice('');
+      setDesk({ date, entry, returnFocus });
+    } catch {
+      if (request === lookup.current) setNotice('Couldn’t open this date. Please try again.');
+    }
   }
 
-  function goToDate(event: SubmitEvent<HTMLFormElement>) {
+  async function goToDate(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!isWritableEntryDate(dateInput)) {
       setEmptyDate(undefined);
@@ -95,7 +103,15 @@ export function Diary({ journal }: { journal: GuestJournal }) {
     }
 
     setNotice('');
-    const existing = entries?.find((entry) => entry.entryDate === dateInput);
+    const request = ++lookup.current;
+    let existing: GuestEntry | undefined;
+    try {
+      existing = await getGuestEntry(journalId, dateInput);
+    } catch {
+      if (request === lookup.current) setNotice('Couldn’t check this date. Please try again.');
+      return;
+    }
+    if (request !== lookup.current) return;
     if (!existing) {
       setEmptyDate(dateInput);
       setFocusRequest({ id: 'write-for-date' });
@@ -104,24 +120,28 @@ export function Diary({ journal }: { journal: GuestJournal }) {
 
     setEmptyDate(undefined);
     if (view === 'index') setIndexYear(dateInput.slice(0, 4));
-    setFocusRequest({ id: entryControlId(dateInput) });
+    if (!dates?.includes(dateInput)) rememberDate(dateInput);
+    requestEntry(dateInput);
   }
 
-  async function saveFromDesk(date: string, sentence: string) {
-    const saved = await saveGuestEntry(journalId, date, sentence);
-    // An older foreground read must not replace this committed save in the UI.
+  function requestEntry(date: string) {
+    setFocusRequest({ id: entryControlId(date), date });
+  }
+
+  function rememberDate(date: string) {
     refreshGeneration.current++;
-    setEntries((previous) =>
-      [...(previous ?? []).filter((entry) => entry.entryDate !== date), saved].sort((a, b) =>
-        b.entryDate.localeCompare(a.entryDate),
-      ),
-    );
+    setDates(previous => [...new Set([...(previous ?? []), date])].sort().reverse());
+  }
+
+  async function saveFromDesk(date: string, sentence: string, photos: PhotoDraft[]) {
+    await saveGuestEntry(journalId, date, sentence, { photos, previous: desk?.entry?.photos ?? [] });
+    rememberDate(date);
     setLoadFailed(false);
     setEmptyDate(undefined);
     if (view === 'index') setIndexYear(date.slice(0, 4));
     setDesk(undefined);
     setNotice('Saved on this device.');
-    setFocusRequest({ id: entryControlId(date) });
+    requestEntry(date);
   }
 
   if (desk) {
@@ -134,14 +154,21 @@ export function Diary({ journal }: { journal: GuestJournal }) {
         onSave={saveFromDesk}
         onCancel={() => {
           setDesk(undefined);
-          setFocusRequest({ id: desk.returnFocus });
+          if (desk.returnFocus === entryControlId(desk.date)) requestEntry(desk.date);
+          else setFocusRequest({ id: desk.returnFocus });
         }}
       />
     );
   }
 
   const todayYear = today.slice(0, 4);
-  const selectedYear = indexYear ?? entries?.[0]?.entryDate.slice(0, 4) ?? todayYear;
+  const selectedYear = indexYear ?? dates?.[0]?.slice(0, 4) ?? todayYear;
+
+  function switchView(next: 'timeline' | 'index') {
+    lookup.current++;
+    clearFocus();
+    setView(next);
+  }
 
   return (
     <div>
@@ -175,7 +202,7 @@ export function Diary({ journal }: { journal: GuestJournal }) {
             id="write-today"
             type="button"
             size="lg"
-            disabled={!entries}
+            disabled={!dates}
             onClick={() => openDesk(localEntryDate(), 'write-today')}
           >
             Write today
@@ -183,14 +210,15 @@ export function Diary({ journal }: { journal: GuestJournal }) {
           <form onSubmit={goToDate} className="flex flex-wrap items-center gap-2">
             <EntryDatePicker
               value={dateInput}
-              disabled={!entries}
+              disabled={!dates}
               onChange={(date) => {
+                lookup.current++;
                 setDateInput(date);
                 setEmptyDate(undefined);
                 setNotice('');
               }}
             />
-            <Button type="submit" variant="outline" disabled={!entries || !dateInput}>
+            <Button type="submit" variant="outline" disabled={!dates || !dateInput}>
               Go to date
             </Button>
           </form>
@@ -222,27 +250,27 @@ export function Diary({ journal }: { journal: GuestJournal }) {
         >
           <Button
             type="button"
-            variant={view === 'scrapbook' ? 'default' : 'ghost'}
-            aria-pressed={view === 'scrapbook'}
-            onClick={() => setView('scrapbook')}
+            variant={view === 'timeline' ? 'default' : 'ghost'}
+            aria-pressed={view === 'timeline'}
+            onClick={() => switchView('timeline')}
           >
-            Scrapbook
+            Timeline
           </Button>
           <Button
             type="button"
             variant={view === 'index' ? 'default' : 'ghost'}
             aria-pressed={view === 'index'}
-            onClick={() => setView('index')}
+            onClick={() => switchView('index')}
           >
             Index
           </Button>
         </div>
-        {view === 'scrapbook' && (
+        {view === 'timeline' && (
           <label className="flex items-center gap-2 text-sm text-muted">
             Sort
             <select
               value={order}
-              onChange={(event) => setScrapbookOrder(event.target.value === 'asc' ? 'asc' : 'desc')}
+              onChange={(event) => setTimelineOrder(event.target.value === 'asc' ? 'asc' : 'desc')}
               className="diary-control"
             >
               <option value="desc">Newest first</option>
@@ -262,23 +290,31 @@ export function Diary({ journal }: { journal: GuestJournal }) {
           </Button>
         </div>
       )}
-      {!entries && !loadFailed && (
+      {!dates && !loadFailed && (
         <p role="status" className="text-sm text-muted">
           Opening your diary…
         </p>
       )}
-      {entries &&
-        (view === 'scrapbook' ? (
-          <Scrapbook
-            entries={order === 'asc' ? [...entries].reverse() : entries}
+      {dates && orderedDates &&
+        (view === 'timeline' ? (
+          <DiaryTimeline
+            key={order}
+            journalId={journalId}
+            dates={orderedDates}
+            focusDate={focusRequest?.date}
+            onFocused={clearFocus}
+            onJump={requestEntry}
             onEdit={(date) => openDesk(date, entryControlId(date))}
           />
         ) : (
           <DiaryIndex
-            entries={entries}
+            journalId={journalId}
+            dates={dates}
+            focusDate={focusRequest?.date}
+            onFocused={clearFocus}
             todayYear={todayYear}
             year={selectedYear}
-            onYearChange={setIndexYear}
+            onYearChange={year => { clearFocus(); setIndexYear(year); }}
             onEdit={(date) => openDesk(date, entryControlId(date))}
           />
         ))}

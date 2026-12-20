@@ -10,13 +10,15 @@ import {
 import { Button } from '@/components/ui/button';
 import { formatEntryDate, isWritableEntryDate } from '@/utils/diary/entry-date';
 import type { GuestEntry } from '@/utils/diary/guest-diary';
+import type { PhotoDraft } from '@/utils/diary/photos';
+import { PhotoEditor } from './photo-editor';
 import { sentenceMaxLength, validateSentence } from '@/utils/diary/sentence';
 
 type DeskProps = {
   journalTitle: string;
   entryDate: string;
   entry?: GuestEntry;
-  onSave: (entryDate: string, sentence: string) => Promise<void>;
+  onSave: (entryDate: string, sentence: string, photos: PhotoDraft[]) => Promise<void>;
   onCancel: () => void;
 };
 
@@ -35,6 +37,8 @@ export function Desk({ journalTitle, entryDate, entry, onSave, onCancel }: DeskP
   const [sentence, setSentence] = useState(entry?.sentence ?? '');
   const [status, setStatus] = useState<{ message: string; canCopy?: boolean; invalid?: boolean }>();
   const [isSaving, setIsSaving] = useState(false);
+  const [photos, setPhotos] = useState<PhotoDraft[]>(entry?.photos ?? []);
+  const [processing, setProcessing] = useState(false);
   const sentenceField = useRef<HTMLTextAreaElement>(null);
   const dateLabel = formatEntryDate(entryDate, { dateStyle: 'full' });
 
@@ -82,7 +86,7 @@ export function Desk({ journalTitle, entryDate, entry, onSave, onCancel }: DeskP
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isSaving) return;
+    if (isSaving || processing) return;
 
     const validation = validateSentence(sentence);
     if (validation.error !== undefined) {
@@ -97,7 +101,7 @@ export function Desk({ journalTitle, entryDate, entry, onSave, onCancel }: DeskP
     setStatus(undefined);
     setIsSaving(true);
     try {
-      await onSave(entryDate, validation.sentence);
+      await onSave(entryDate, validation.sentence, photos);
     } catch {
       setStatus({
         message: 'Couldn’t save on this device. Your draft is still here.',
@@ -166,11 +170,12 @@ export function Desk({ journalTitle, entryDate, entry, onSave, onCancel }: DeskP
             {sentence.length}/{sentenceMaxLength}
           </span>
         </div>
+        <PhotoEditor photos={photos} onChange={setPhotos} disabled={isSaving || processing} onProcessing={setProcessing} />
         <p id="desk-status" role="status" className="text-sm text-muted">
           {isSaving ? 'Saving…' : status?.message}
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" size="lg" disabled={isSaving}>
+          <Button type="submit" size="lg" disabled={isSaving || processing}>
             Save entry
           </Button>
           <Button type="button" variant="outline" size="lg" onClick={onCancel} disabled={isSaving}>

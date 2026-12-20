@@ -7,6 +7,7 @@ import { TimelineLabel } from '@/components/ui/timeline';
 import { formatEntryDate } from '@/utils/diary/entry-date';
 
 import { entryControlId } from './diary-entries';
+import type { ComponentProps, ReactNode } from 'react';
 
 const kalam = Kalam({
   weight: '400',
@@ -14,17 +15,19 @@ const kalam = Kalam({
   variable: '--font-entry',
 });
 
-type ScrapbookEntryProps = {
+type TimelineEntryProps = {
+  row?: ComponentProps<'li'>;
+  children?: ReactNode;
   date: string;
   sentence: string;
   onEdit: (date: string) => void;
   disabled?: boolean;
 };
 
-export function ScrapbookEntry({ date, sentence, onEdit, disabled }: ScrapbookEntryProps) {
+export function TimelineEntry({ date, sentence, onEdit, disabled, row, children }: TimelineEntryProps) {
   return (
-    <li>
-      <article className="scrapbook-entry" aria-labelledby={`date-${date}`}>
+    <li {...row}>
+      <article className="timeline-entry" aria-labelledby={`date-${date}`}>
         <TimelineLabel>
           <time id={`date-${date}`} dateTime={date} className="block wrap-anywhere">
             <span className="diary-prose block text-sm leading-tight">
@@ -62,7 +65,10 @@ export function ScrapbookEntry({ date, sentence, onEdit, disabled }: ScrapbookEn
           />
           Edit
         </Button>
-        <p className={`${kalam.variable} diary-sentence self-center pl-7 lg:pl-0`}>{sentence}</p>
+        <div className="min-w-0 self-center pl-7 [grid-area:sentence] lg:pl-0">
+          <p className={`${kalam.variable} diary-sentence`}>{sentence}</p>
+          {children}
+        </div>
       </article>
     </li>
   );

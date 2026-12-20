@@ -2,21 +2,41 @@ import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { formatEntryDate } from "@/utils/diary/entry-date";
-import type { GuestEntry } from "@/utils/diary/guest-diary";
+import { useEffect, useState } from 'react';
+import { readGuestYear, type GuestEntry } from "@/utils/diary/guest-diary";
+import { Button } from '@/components/ui/button';
 
 import { entryControlId, groupEntriesByMonth } from "./diary-entries";
 
 type DiaryIndexProps = {
-  entries: GuestEntry[];
+  journalId: string;
+  dates: string[];
+  focusDate?: string;
+  onFocused: () => void;
   todayYear: string;
   year: string;
   onYearChange: (year: string) => void;
   onEdit: (date: string) => void;
 };
 
-export function DiaryIndex({ entries, todayYear, year, onYearChange, onEdit }: DiaryIndexProps) {
-  const years = [...new Set([todayYear, year, ...entries.map((entry) => entry.entryDate.slice(0, 4))])].sort().reverse();
-  const months = groupEntriesByMonth(entries.filter((entry) => entry.entryDate.startsWith(`${year}-`)));
+export function DiaryIndex({ journalId, dates, focusDate, onFocused, todayYear, year, onYearChange, onEdit }: DiaryIndexProps) {
+  const years = [...new Set([todayYear, year, ...dates.map(date => date.slice(0, 4))])].sort().reverse();
+  const [retry, setRetry] = useState(0);
+  const [result, setResult] = useState<{ year: string; entries?: GuestEntry[] }>();
+  useEffect(() => {
+    let current = true;
+    readGuestYear(journalId, year).then(
+      entries => { if (current) setResult({ year, entries }); },
+      () => { if (current) setResult({ year }); },
+    );
+    return () => { current = false; };
+  }, [journalId, dates, year, retry]);
+  useEffect(() => {
+    if (!focusDate || result?.year !== year) return;
+    const target = document.getElementById(entryControlId(focusDate));
+    if (target) { target.focus(); onFocused(); }
+  }, [focusDate, result, year, onFocused]);
+  const months = groupEntriesByMonth(result?.entries ?? []);
 
   return (
     <section aria-labelledby="diary-index-title">
@@ -29,7 +49,9 @@ export function DiaryIndex({ entries, todayYear, year, onYearChange, onEdit }: D
           </select>
         </label>
       </header>
-      {!months.size ? (
+      {result?.year !== year ? <p role="status">Loading year…</p> : !result.entries ? (
+        <p role="alert">Couldn’t load this year. <Button onClick={() => setRetry(n => n + 1)}>Retry</Button></p>
+      ) : !months.size ? (
         <p className="py-7 text-sm text-muted">No entries for {year} yet. Use Go to date to write for an earlier day.</p>
       ) : (
         <div className="grid grid-cols-1 gap-entry pt-entry md:grid-cols-[1fr_minmax(0,3fr)]">
@@ -56,7 +78,10 @@ export function DiaryIndex({ entries, todayYear, year, onYearChange, onEdit }: D
                       <button id={entryControlId(entry.entryDate)} type="button" onClick={() => onEdit(entry.entryDate)} className="grid min-h-11 w-full grid-cols-[8ch_minmax(0,1fr)_auto] items-center gap-2 rounded-md py-3 text-left hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2">
                         <time dateTime={entry.entryDate} className="text-sm text-muted">{formatEntryDate(entry.entryDate, { month: "short", day: "numeric" })}</time>
                         <span className="diary-prose truncate text-lg">{entry.sentence}</span>
-                        <HugeiconsIcon icon={ArrowRight01Icon} className="size-5" aria-hidden="true" />
+                        <span className="flex items-center gap-1 text-xs text-muted">
+                          {!!entry.photos?.length && `${entry.photos.length} photo${entry.photos.length === 1 ? '' : 's'}`}
+                          <HugeiconsIcon icon={ArrowRight01Icon} className="size-5" aria-hidden="true" />
+                        </span>
                       </button>
                     </li>
                   ))}

@@ -147,7 +147,7 @@
 }
 
 @layer components {
-  .scrapbook-entry {
+  .timeline-entry {
     @apply grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_1fr] gap-x-2 gap-y-5 py-6;
     grid-template-areas: "date edit" "sentence sentence";
     min-height: 50vh;
@@ -155,13 +155,12 @@
 
     @variant lg {
       @apply grid-cols-[minmax(0,1fr)_minmax(0,4fr)_minmax(0,1fr)] gap-x-0;
-      grid-template-areas: "date . edit" ". sentence .";
+      grid-template-areas: "date . edit" "date sentence .";
     }
   }
 
   .diary-sentence {
     @apply max-w-[48ch] text-reading leading-snug wrap-anywhere;
-    grid-area: sentence;
     font-family: var(--font-entry), Georgia, "Times New Roman", serif;
   }
 

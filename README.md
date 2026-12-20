@@ -20,6 +20,12 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 Open **My Diary** (`/diary`) to write without an account. Guest entries are stored unencrypted in IndexedDB in the browser you used, not in the Dayfold database. They do not expire, but clearing site data or browser eviction can remove them. Other browsers and devices cannot access them. Account-based encrypted sync and explicit guest import are not available yet.
 
+### Verify Timeline and guest photos
+
+1. Use a disposable journal spanning several years and more than 150 entries. Scroll rapidly in both directions, change sort, jump to sparse months and edit a distant date. Check focus after saving and cancelling. Confirm only a small window of rows mounts and Index loads one year without image blobs.
+2. Attach one to five photos. Change the primary, cancel and reload; repeat with Save. Verify both variants in IndexedDB and no blobs on the entry itself. Check keyboard navigation, Escape and focus return. Display copies are limited to 2048px and previews to 640px; originals are not backed up.
+3. Try an invalid image, a sixth photo and a quota failure. Verify the draft remains usable and a failed transaction leaves the saved sentence and both photo stores unchanged. Check that removed photos disappear from both stores only after Save.
+
 ### Verify the retention upgrade
 
 1. In a disposable browser profile, use the previous build to save an entry in My Diary and another in a custom journal. Close the old app tabs. In browser developer tools, set each row’s `expiresAt` to a timestamp in the past without reopening the previous build. Note the record IDs.

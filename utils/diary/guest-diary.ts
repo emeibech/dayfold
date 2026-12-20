@@ -6,6 +6,7 @@
 import Dexie, { type EntityTable } from "dexie";
 
 import { isWritableEntryDate } from "./entry-date";
+import { photoLimit, type Photo, type PhotoDraft } from "./photos";
 import { validateSentence } from "./sentence";
 
 /** A locally stored entry. Each journal can have at most one row per date. */
@@ -15,6 +16,7 @@ export type GuestEntry = {
   /** The day the entry is about (`YYYY-MM-DD`), not the day it was saved. */
   entryDate: string;
   sentence: string;
+  photos?: Photo[];
   /** When this row was first saved, in Unix epoch milliseconds. */
   firstSavedAt: number;
 };
@@ -27,6 +29,8 @@ export const defaultGuestJournal: GuestJournal = { id: "my-diary", title: "My Di
 class GuestDiaryDatabase extends Dexie {
   declare entries: EntityTable<GuestEntry, "id">;
   declare journals: EntityTable<GuestJournal, "id">;
+  declare photoPreviews: EntityTable<{ id: string; blob: Blob }, "id">;
+  declare photoImages: EntityTable<{ id: string; blob: Blob }, "id">;
 
   constructor() {
     super("dayfold-guest");
@@ -42,6 +46,7 @@ class GuestDiaryDatabase extends Dexie {
       .upgrade((transaction) => transaction.table("entries").toCollection().modify(
         (entry: GuestEntry & { expiresAt?: number }) => { delete entry.expiresAt; },
       ));
+    this.version(4).stores({ photoPreviews: 'id', photoImages: 'id' });
   }
 }
 
@@ -73,13 +78,33 @@ export async function createGuestJournal(title: string) {
   return journal;
 }
 
-/**
- * Returns entries for the given journal ID, newest entry date first.
- * An unknown journal ID returns an empty list.
- */
-export async function listGuestEntries(journalId: string) {
+export async function listGuestDates(journalId: string) {
+  const keys = await getDatabase().entries.where('[journalId+entryDate]')
+    .between([journalId, Dexie.minKey], [journalId, Dexie.maxKey]).reverse().keys();
+  return keys.map(key => (key as [string, string])[1]);
+}
+
+export async function readGuestDates(journalId: string, dates: string[]) {
+  const entries = await getDatabase().entries.where('[journalId+entryDate]')
+    .anyOf(dates.map(date => [journalId, date])).toArray();
+  if (entries.length !== dates.length) throw new Error('Entry unavailable.');
+  return entries;
+}
+
+export function getGuestEntry(journalId: string, entryDate: string) {
+  return getDatabase().entries.get({ journalId, entryDate });
+}
+
+export function readGuestYear(journalId: string, year: string) {
   return getDatabase().entries.where("[journalId+entryDate]")
-    .between([journalId, Dexie.minKey], [journalId, Dexie.maxKey]).reverse().toArray();
+    .between([journalId, `${year}-01-01`], [journalId, `${year}-12-31`], true, true).reverse().toArray();
+}
+
+export async function readGuestPhoto(id: string, variant: 'preview' | 'image') {
+  const db = getDatabase();
+  const record = await (variant === 'preview' ? db.photoPreviews : db.photoImages).get(id);
+  if (!record) throw new Error('Photo unavailable.');
+  return record.blob;
 }
 
 /**
@@ -90,7 +115,8 @@ export async function listGuestEntries(journalId: string) {
  * Saving over an existing entry updates its sentence without changing its ID
  * or first-save timestamp. Saving to an empty date creates a new entry.
  */
-export async function saveGuestEntry(journalId: string, entryDate: string, sentence: string) {
+export async function saveGuestEntry(journalId: string, entryDate: string, sentence: string,
+  edit?: { photos: PhotoDraft[]; previous: Photo[] }) {
   if (!isWritableEntryDate(entryDate)) throw new Error("Choose today or an earlier date.");
   const validation = validateSentence(sentence);
   if (validation.error !== undefined) throw new Error(validation.error);
@@ -98,25 +124,40 @@ export async function saveGuestEntry(journalId: string, entryDate: string, sente
   const db = getDatabase();
 
   // Keep the lookup and write atomic so concurrent saves don't both try to insert.
-  return db.transaction("rw", [db.entries, db.journals], async () => {
+  return db.transaction("rw", [db.entries, db.journals, db.photoPreviews, db.photoImages], async () => {
     if (journalId !== defaultGuestJournal.id && !(await db.journals.get(journalId))) {
       throw new Error("This journal is not available in this browser.");
     }
     const existing = await db.entries.get({ journalId, entryDate });
-    if (existing) {
-      const entry = { ...existing, sentence: headline };
-      await db.entries.put(entry);
-      return entry;
-    }
-
-    const entry = {
+    const entry: GuestEntry = existing ? { ...existing, sentence: headline } : {
       id: window.crypto.randomUUID(),
       journalId,
       entryDate,
       sentence: headline,
       firstSavedAt: Date.now(),
     };
-    await db.entries.add(entry);
+    if (edit) {
+      const before = existing?.photos ?? [];
+      const ids = new Set(edit.photos.map(photo => photo.id));
+      if (ids.size !== edit.photos.length || ids.size > photoLimit) throw new Error('Invalid photo selection.');
+      // Don't remove a photograph another tab added while this draft was open.
+      if (before.length !== edit.previous.length || before.some((p, i) => p.id !== edit.previous[i].id)) {
+        throw new Error('Photos changed in another tab.');
+      }
+      for (const { id, files } of edit.photos) {
+        if (files) {
+          await db.photoPreviews.add({ id, blob: files.preview });
+          await db.photoImages.add({ id, blob: files.image });
+        } else if (!before.some(photo => photo.id === id)) throw new Error('Unknown photo.');
+      }
+      const removed = before.map(p => p.id).filter(id => !ids.has(id));
+      if (removed.length) {
+        await db.photoPreviews.bulkDelete(removed);
+        await db.photoImages.bulkDelete(removed);
+      }
+      entry.photos = edit.photos.map(({ id, width, height }) => ({ id, width, height }));
+    }
+    await db.entries.put(entry);
     return entry;
   });
 }

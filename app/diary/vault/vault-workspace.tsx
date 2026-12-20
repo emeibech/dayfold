@@ -14,7 +14,7 @@ import {
   type VaultEntry,
 } from '@/utils/diary/local-vault';
 import { sentenceMaxLength, validateSentence } from '@/utils/diary/sentence';
-import { ScrapbookEntry } from '../scrapbook-entry';
+import { TimelineEntry } from '../timeline-entry';
 import {
   createVault,
   maxVaultBackupBytes,
@@ -383,13 +383,13 @@ function VaultEditor({
           Save before locking or leaving. Unsaved text is not kept.
         </p>
       </form>
-      <h2 className="diary-prose pt-entry text-section leading-tight">Scrapbook</h2>
+      <h2 className="diary-prose pt-entry text-section leading-tight">Timeline</h2>
       {entries.length === 0 ? (
         <p className="text-sm text-muted">No entries yet.</p>
       ) : (
         <Timeline>
           {entries.map((entry) => (
-            <ScrapbookEntry key={entry.date} date={entry.date} sentence={entry.sentence} disabled={busy} onEdit={selectDate} />
+            <TimelineEntry key={entry.date} date={entry.date} sentence={entry.sentence} disabled={busy} onEdit={selectDate} />
           ))}
         </Timeline>
       )}

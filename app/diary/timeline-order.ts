@@ -1,25 +1,26 @@
 import { useSyncExternalStore } from "react";
 
-type ScrapbookOrder = "asc" | "desc";
+type TimelineOrder = "asc" | "desc";
 
-const storageKey = "dayfold-scrapbook-order";
-const changeEvent = "dayfold:scrapbook-order-change";
-let unsavedOrder: ScrapbookOrder | undefined;
+const storageKey = "dayfold-timeline-order";
+const legacyKey = "dayfold-scrapbook-order";
+const changeEvent = "dayfold:timeline-order-change";
+let unsavedOrder: TimelineOrder | undefined;
 
-function getServerScrapbookOrder(): ScrapbookOrder {
+function getServerTimelineOrder(): TimelineOrder {
   return "desc";
 }
 
-function getScrapbookOrder(): ScrapbookOrder {
+function getTimelineOrder(): TimelineOrder {
   if (unsavedOrder !== undefined) return unsavedOrder;
   try {
-    return window.localStorage.getItem(storageKey) === "asc" ? "asc" : "desc";
+    return (window.localStorage.getItem(storageKey) ?? window.localStorage.getItem(legacyKey)) === "asc" ? "asc" : "desc";
   } catch {
-    return getServerScrapbookOrder();
+    return getServerTimelineOrder();
   }
 }
 
-export function setScrapbookOrder(order: ScrapbookOrder) {
+export function setTimelineOrder(order: TimelineOrder) {
   try {
     window.localStorage.setItem(storageKey, order);
     unsavedOrder = undefined;
@@ -31,7 +32,7 @@ export function setScrapbookOrder(order: ScrapbookOrder) {
   window.dispatchEvent(new Event(changeEvent));
 }
 
-function subscribeToScrapbookOrder(onChange: () => void) {
+function subscribeToTimelineOrder(onChange: () => void) {
   function onStorage(event: StorageEvent) {
     if (event.key === storageKey || event.key === null) onChange();
   }
@@ -43,6 +44,6 @@ function subscribeToScrapbookOrder(onChange: () => void) {
   };
 }
 
-export function useScrapbookOrder() {
-  return useSyncExternalStore(subscribeToScrapbookOrder, getScrapbookOrder, getServerScrapbookOrder);
+export function useTimelineOrder() {
+  return useSyncExternalStore(subscribeToTimelineOrder, getTimelineOrder, getServerTimelineOrder);
 }
