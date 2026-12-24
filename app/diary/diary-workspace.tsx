@@ -2,11 +2,10 @@
 
 import { Add01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type SubmitEvent } from 'react';
 
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   createGuestJournal,
@@ -17,12 +16,7 @@ import {
 
 import { Diary } from './diary';
 import { DiaryShell } from './diary-shell';
-
-function journalHref(journal: GuestJournal) {
-  return journal.id === defaultGuestJournal.id
-    ? '/diary'
-    : `/diary/${encodeURIComponent(journal.id)}`;
-}
+import { JournalNavigation, journalHref } from './journal-navigation';
 
 export function DiaryWorkspace({ diaryId = defaultGuestJournal.id }: { diaryId?: string }) {
   const router = useRouter();
@@ -80,28 +74,13 @@ export function DiaryWorkspace({ diaryId = defaultGuestJournal.id }: { diaryId?:
       : journals?.find(({ id }) => id === diaryId);
 
   const navigation = (
-    <nav aria-label="Journals" className="flex flex-wrap items-center justify-center gap-2">
-      <ul className="flex min-w-0 flex-wrap items-center justify-center gap-2 wrap-anywhere">
-          {(journals ?? [defaultGuestJournal]).map((item) => (
-            <li key={item.id} className="min-w-0 max-w-full">
-              <Link
-                href={journalHref(item)}
-                aria-current={item.id === diaryId ? 'page' : undefined}
-                className={buttonVariants({
-                  variant: item.id === diaryId ? 'default' : 'outline',
-                  className: 'py-2',
-                })}
-              >
-                {item.title}
-              </Link>
-            </li>
-          ))}
-      </ul>
+    <nav aria-label="Journals" className="flex items-center justify-center gap-2">
+      <JournalNavigation journals={journals ?? [defaultGuestJournal]} diaryId={diaryId} />
       {journals && (
           <Popover>
-            <PopoverTrigger render={<Button variant="outline" />}>
-              <HugeiconsIcon icon={Add01Icon} data-icon="inline-start" aria-hidden="true" />
-              New journal
+            <PopoverTrigger render={<Button variant="outline" className="max-sm:size-11 max-sm:px-0" />}>
+              <HugeiconsIcon icon={Add01Icon} aria-hidden="true" />
+              <span className="whitespace-nowrap max-sm:sr-only">New journal</span>
             </PopoverTrigger>
             <PopoverContent
               align="end"
