@@ -195,7 +195,7 @@ export function Diary({ journal }: { journal: GuestJournal }) {
           </h1>
           <p className="mt-2 text-sm text-muted">Your day in a sentence.</p>
         </div>
-        <aside className="max-w-[58ch] text-sm leading-relaxed lg:row-span-2 lg:justify-self-end">
+        <aside className="max-w-[58ch] text-sm leading-relaxed lg:justify-self-end">
           <p className="font-medium">Saved in this browser only</p>
           <p className="mt-1 text-muted">
             Your guest diary is stored in this browser on this device. Dayfold doesn’t expire guest
@@ -205,49 +205,6 @@ export function Diary({ journal }: { journal: GuestJournal }) {
             Access across devices will require an account and encrypted sync.
           </p>
         </aside>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button
-            id="write-today"
-            type="button"
-            size="lg"
-            disabled={!dates}
-            onClick={() => openDesk(localEntryDate(), 'write-today')}
-          >
-            Write today
-          </Button>
-          <form onSubmit={goToDate} className="flex flex-wrap items-center gap-2">
-            <EntryDatePicker
-              value={dateInput}
-              disabled={!dates}
-              onChange={(date) => {
-                lookup.current++;
-                setDateInput(date);
-                setEmptyDate(undefined);
-                setNotice('');
-              }}
-            />
-            <Button type="submit" variant="outline" disabled={!dates || !dateInput}>
-              Go to date
-            </Button>
-          </form>
-        </div>
-        {emptyDate && (
-          <div className="flex flex-wrap items-center gap-3 lg:col-span-2">
-            <p className="text-sm text-muted">
-              No entry for{' '}
-              <time dateTime={emptyDate}>{formatEntryDate(emptyDate, { dateStyle: 'long' })}</time>{' '}
-              yet.
-            </p>
-            <Button
-              id="write-for-date"
-              type="button"
-              variant="secondary"
-              onClick={() => openDesk(emptyDate, 'write-for-date')}
-            >
-              Write for this date
-            </Button>
-          </div>
-        )}
       </section>
 
       <div className="mt-section mb-entry flex flex-wrap items-center justify-between gap-3">
@@ -285,6 +242,50 @@ export function Diary({ journal }: { journal: GuestJournal }) {
               <option value="asc">Oldest first</option>
             </select>
           </label>
+        )}
+        <form
+          onSubmit={goToDate}
+          className="flex basis-full flex-wrap items-center justify-center gap-2"
+        >
+          <Button
+            id="write-today"
+            type="button"
+            size="lg"
+            disabled={!dates}
+            onClick={() => openDesk(localEntryDate(), 'write-today')}
+          >
+            Write today
+          </Button>
+          <EntryDatePicker
+            value={dateInput}
+            disabled={!dates}
+            onChange={(date) => {
+              lookup.current++;
+              setDateInput(date);
+              setEmptyDate(undefined);
+              setNotice('');
+            }}
+          />
+          <Button type="submit" variant="outline" disabled={!dates || !dateInput}>
+            Go to date
+          </Button>
+        </form>
+        {emptyDate && (
+          <div className="flex basis-full flex-wrap items-center justify-center gap-3">
+            <p className="text-sm text-muted">
+              No entry for{' '}
+              <time dateTime={emptyDate}>{formatEntryDate(emptyDate, { dateStyle: 'long' })}</time>{' '}
+              yet.
+            </p>
+            <Button
+              id="write-for-date"
+              type="button"
+              variant="secondary"
+              onClick={() => openDesk(emptyDate, 'write-for-date')}
+            >
+              Write for this date
+            </Button>
+          </div>
         )}
       </div>
       <p role="status" className={notice ? 'mb-4 text-sm text-muted' : 'sr-only'}>
