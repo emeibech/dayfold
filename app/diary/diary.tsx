@@ -27,7 +27,10 @@ export function Diary({ journal }: { journal: GuestJournal }) {
   const [today, setToday] = useState('');
   const [view, setView] = useState<'timeline' | 'index'>('timeline');
   const order = useTimelineOrder();
-  const orderedDates = useMemo(() => order === 'asc' ? dates?.slice().reverse() : dates, [dates, order]);
+  const orderedDates = useMemo(
+    () => (order === 'asc' ? dates?.slice().reverse() : dates),
+    [dates, order],
+  );
   const [indexYear, setIndexYear] = useState<string>();
   const [dateInput, setDateInput] = useState('');
   const [emptyDate, setEmptyDate] = useState<string>();
@@ -130,11 +133,14 @@ export function Diary({ journal }: { journal: GuestJournal }) {
 
   function rememberDate(date: string) {
     refreshGeneration.current++;
-    setDates(previous => [...new Set([...(previous ?? []), date])].sort().reverse());
+    setDates((previous) => [...new Set([...(previous ?? []), date])].sort().reverse());
   }
 
   async function saveFromDesk(date: string, sentence: string, photos: PhotoDraft[]) {
-    await saveGuestEntry(journalId, date, sentence, { photos, previous: desk?.entry?.photos ?? [] });
+    await saveGuestEntry(journalId, date, sentence, {
+      photos,
+      previous: desk?.entry?.photos ?? [],
+    });
     rememberDate(date);
     setLoadFailed(false);
     setEmptyDate(undefined);
@@ -172,10 +178,14 @@ export function Diary({ journal }: { journal: GuestJournal }) {
 
   return (
     <div>
-      <section aria-labelledby="diary-title" className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-entry">
+      <section
+        aria-labelledby="diary-title"
+        className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-entry"
+      >
         <div>
           <p className="diary-eyebrow flex items-center gap-2">
-            <span aria-hidden="true" className="size-2 rounded-full bg-accent" /> Guest · this browser
+            <span aria-hidden="true" className="size-2 rounded-full bg-accent" /> Guest · this
+            browser
           </p>
           <h1
             id="diary-title"
@@ -188,13 +198,11 @@ export function Diary({ journal }: { journal: GuestJournal }) {
         <aside className="max-w-[58ch] text-sm leading-relaxed lg:row-span-2 lg:justify-self-end">
           <p className="font-medium">Saved in this browser only</p>
           <p className="mt-1 text-muted">
-            Your guest diary is stored unencrypted in this browser on this device, not in Dayfold’s
-            database. You can’t open it from another browser or device. Dayfold doesn’t expire guest
+            Your guest diary is stored in this browser on this device. Dayfold doesn’t expire guest
             entries, but clearing this site’s data can delete them.
           </p>
           <p className="mt-1 text-muted">
-            Access across devices will require an account and encrypted sync. Sync isn’t available
-            yet.
+            Access across devices will require an account and encrypted sync.
           </p>
         </aside>
         <div className="flex flex-wrap items-center gap-3">
@@ -295,7 +303,8 @@ export function Diary({ journal }: { journal: GuestJournal }) {
           Opening your diary…
         </p>
       )}
-      {dates && orderedDates &&
+      {dates &&
+        orderedDates &&
         (view === 'timeline' ? (
           <DiaryTimeline
             key={order}
@@ -314,7 +323,10 @@ export function Diary({ journal }: { journal: GuestJournal }) {
             onFocused={clearFocus}
             todayYear={todayYear}
             year={selectedYear}
-            onYearChange={year => { clearFocus(); setIndexYear(year); }}
+            onYearChange={(year) => {
+              clearFocus();
+              setIndexYear(year);
+            }}
             onEdit={(date) => openDesk(date, entryControlId(date))}
           />
         ))}
