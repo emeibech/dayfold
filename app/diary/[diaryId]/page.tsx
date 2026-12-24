@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { DiaryShell } from "../diary-shell";
 import { DiaryWorkspace } from "../diary-workspace";
 
 type SpecificDiaryPageProps = { params: Promise<{ diaryId: string }> };
@@ -8,9 +9,9 @@ export default function SpecificDiaryPage({ params }: SpecificDiaryPageProps) {
   return (
     <Suspense
       fallback={
-        <section>
+        <DiaryShell>
           <p role="status" className="text-sm text-muted">Opening your diary…</p>
-        </section>
+        </DiaryShell>
       }
     >
       <JournalWorkspace params={params} />

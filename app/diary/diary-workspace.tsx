@@ -16,6 +16,7 @@ import {
 } from '@/utils/diary/guest-diary';
 
 import { Diary } from './diary';
+import { DiaryShell } from './diary-shell';
 
 function journalHref(journal: GuestJournal) {
   return journal.id === defaultGuestJournal.id
@@ -78,13 +79,9 @@ export function DiaryWorkspace({ diaryId = defaultGuestJournal.id }: { diaryId?:
       ? defaultGuestJournal
       : journals?.find(({ id }) => id === diaryId);
 
-  return (
-    <>
-      <nav
-        aria-label="Journals"
-        className="mb-entry flex flex-wrap items-start justify-between gap-3"
-      >
-        <ul className="flex min-w-0 flex-wrap items-center gap-2 wrap-anywhere">
+  const navigation = (
+    <nav aria-label="Journals" className="flex flex-wrap items-center justify-center gap-2">
+      <ul className="flex min-w-0 flex-wrap items-center justify-center gap-2 wrap-anywhere">
           {(journals ?? [defaultGuestJournal]).map((item) => (
             <li key={item.id} className="min-w-0 max-w-full">
               <Link
@@ -99,8 +96,8 @@ export function DiaryWorkspace({ diaryId = defaultGuestJournal.id }: { diaryId?:
               </Link>
             </li>
           ))}
-        </ul>
-        {journals && (
+      </ul>
+      {journals && (
           <Popover>
             <PopoverTrigger render={<Button variant="outline" />}>
               <HugeiconsIcon icon={Add01Icon} data-icon="inline-start" aria-hidden="true" />
@@ -134,8 +131,12 @@ export function DiaryWorkspace({ diaryId = defaultGuestJournal.id }: { diaryId?:
               </form>
             </PopoverContent>
           </Popover>
-        )}
-      </nav>
+      )}
+    </nav>
+  );
+
+  return (
+    <DiaryShell navigation={navigation}>
       {journal ? (
         <Diary key={journal.id} journal={journal} />
       ) : (
@@ -156,6 +157,6 @@ export function DiaryWorkspace({ diaryId = defaultGuestJournal.id }: { diaryId?:
           )}
         </section>
       )}
-    </>
+    </DiaryShell>
   );
 }

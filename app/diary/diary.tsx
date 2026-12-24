@@ -207,7 +207,7 @@ export function Diary({ journal }: { journal: GuestJournal }) {
         </aside>
       </section>
 
-      <div className="mt-section mb-entry flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-10 mb-8 flex flex-wrap items-center justify-between gap-3">
         <div
           role="group"
           aria-label="Diary view"
