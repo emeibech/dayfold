@@ -18,6 +18,24 @@ async function resize(source: ImageBitmap, limit: number, quality: number) {
   return { blob, width: canvas.width, height: canvas.height };
 }
 
+export async function prepareAvatar(file: File) {
+  const source = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  try {
+    const side = Math.min(source.width, source.height);
+    const size = Math.min(side, 256);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext('2d');
+    if (!context || !size) throw new Error('Image processing unavailable.');
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(source, (source.width - side) / 2, (source.height - side) / 2,
+      side, side, 0, 0, size, size);
+    return canvas.toDataURL('image/webp', 0.8);
+  } finally {
+    source.close();
+  }
+}
+
 export async function preparePhoto(file: File): Promise<PhotoDraft> {
   if (!/^image\/(jpeg|png|webp|avif)$/.test(file.type) || file.size > 25 * 1024 * 1024) {
     throw new Error('Unsupported file.');

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { ThemeToggle } from "./theme-toggle";
+import { AccountMenu } from "./account-menu";
 
 export function SiteHeader() {
   return (
@@ -13,7 +14,10 @@ export function SiteHeader() {
         </span>
         Dayfold
       </Link>
-      <ThemeToggle />
+      <div className="flex items-center gap-2">
+        <ThemeToggle />
+        <AccountMenu />
+      </div>
     </header>
   );
 }

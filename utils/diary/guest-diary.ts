@@ -22,6 +22,7 @@ export type GuestEntry = {
 };
 
 export type GuestJournal = { id: string; title: string };
+export type GuestPreferences = { font: string; size: number; avatar: string | null };
 
 /** Built-in journal, available without a row in the journals table. Treat as read-only. */
 export const defaultGuestJournal: GuestJournal = { id: "my-diary", title: "My Diary" };
@@ -29,6 +30,7 @@ export const defaultGuestJournal: GuestJournal = { id: "my-diary", title: "My Di
 class GuestDiaryDatabase extends Dexie {
   declare entries: EntityTable<GuestEntry, "id">;
   declare journals: EntityTable<GuestJournal, "id">;
+  declare preferences: EntityTable<GuestPreferences & { id: string }, 'id'>;
   declare photoPreviews: EntityTable<{ id: string; blob: Blob }, "id">;
   declare photoImages: EntityTable<{ id: string; blob: Blob }, "id">;
 
@@ -47,6 +49,7 @@ class GuestDiaryDatabase extends Dexie {
         (entry: GuestEntry & { expiresAt?: number }) => { delete entry.expiresAt; },
       ));
     this.version(4).stores({ photoPreviews: 'id', photoImages: 'id' });
+    this.version(5).stores({ preferences: 'id' });
   }
 }
 
@@ -57,6 +60,14 @@ function getDatabase() {
     throw new Error("The guest diary is only available in the browser.");
   }
   return (database ??= new GuestDiaryDatabase());
+}
+
+export function readGuestPreferences() {
+  return getDatabase().preferences.get('guest');
+}
+
+export function saveGuestPreferences(preferences: GuestPreferences) {
+  return getDatabase().preferences.put({ ...preferences, id: 'guest' });
 }
 
 /** Returns My Diary first, then locally created journals sorted by title in the browser's locale. */

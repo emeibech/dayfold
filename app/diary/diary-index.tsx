@@ -77,7 +77,7 @@ export function DiaryIndex({ journalId, dates, focusDate, onFocused, todayYear, 
                     <li key={entry.id}>
                       <button id={entryControlId(entry.entryDate)} type="button" onClick={() => onEdit(entry.entryDate)} className="grid min-h-11 w-full grid-cols-[8ch_minmax(0,1fr)_auto] items-center gap-2 rounded-md py-3 text-left hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2">
                         <time dateTime={entry.entryDate} className="text-sm text-muted">{formatEntryDate(entry.entryDate, { month: "short", day: "numeric" })}</time>
-                        <span className="diary-prose truncate text-lg">{entry.sentence}</span>
+                        <span className="entry-excerpt truncate">{entry.sentence}</span>
                         <span className="flex items-center gap-1 text-xs text-muted">
                           {!!entry.photos?.length && `${entry.photos.length} photo${entry.photos.length === 1 ? '' : 's'}`}
                           <HugeiconsIcon icon={ArrowRight01Icon} className="size-5" aria-hidden="true" />

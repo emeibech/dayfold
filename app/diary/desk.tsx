@@ -8,6 +8,7 @@ import {
 } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { usePreferences } from '../preferences-provider';
 import { formatEntryDate, isWritableEntryDate } from '@/utils/diary/entry-date';
 import type { GuestEntry } from '@/utils/diary/guest-diary';
 import type { PhotoDraft } from '@/utils/diary/photos';
@@ -41,12 +42,16 @@ export function Desk({ journalTitle, entryDate, entry, onSave, onCancel }: DeskP
   const [processing, setProcessing] = useState(false);
   const sentenceField = useRef<HTMLTextAreaElement>(null);
   const dateLabel = formatEntryDate(entryDate, { dateStyle: 'full' });
+  const { preferences } = usePreferences();
+  const savedPhotos = entry?.photos ?? [];
+  const dirty = processing || sentence !== (entry?.sentence ?? '') || photos.length !== savedPhotos.length ||
+    photos.some((photo, index) => photo.id !== savedPhotos[index].id);
 
   useLayoutEffect(() => {
     if (sentenceField.current && !CSS.supports('field-sizing', 'content')) {
       resizeSentenceField(sentenceField.current);
     }
-  }, [sentence]);
+  }, [sentence, preferences.font, preferences.size]);
 
   useEffect(() => {
     const field = sentenceField.current;
@@ -65,7 +70,10 @@ export function Desk({ journalTitle, entryDate, entry, onSave, onCancel }: DeskP
       resizeFrame = requestAnimationFrame(() => resizeSentenceField(field));
     });
     observer.observe(field, { box: 'border-box' });
+    const resizeAfterLoad = () => resizeSentenceField(field);
+    document.fonts.addEventListener('loadingdone', resizeAfterLoad);
     return () => {
+      document.fonts.removeEventListener('loadingdone', resizeAfterLoad);
       observer.disconnect();
       cancelAnimationFrame(resizeFrame);
     };
@@ -139,7 +147,7 @@ export function Desk({ journalTitle, entryDate, entry, onSave, onCancel }: DeskP
           <time dateTime={entryDate}>{dateLabel}</time>
         </p>
       </header>
-      <form onSubmit={handleSubmit} className="grid min-w-0 grid-cols-1 gap-3">
+      <form data-unsaved-entry={dirty || undefined} onSubmit={handleSubmit} className="grid min-w-0 grid-cols-1 gap-3">
         <label htmlFor="desk-sentence" className="text-sm font-medium">
           What sentence would you keep from this day?
         </label>
@@ -162,7 +170,7 @@ export function Desk({ journalTitle, entryDate, entry, onSave, onCancel }: DeskP
           readOnly={isSaving}
           aria-invalid={status?.invalid}
           aria-describedby="desk-storage desk-status"
-          className="diary-prose field-sizing-content min-h-[calc(2lh+var(--spacing)*6+2px)] max-h-[calc(5lh+var(--spacing)*6+2px)] w-full min-w-0 resize-none overflow-y-auto rounded-md border border-control-border bg-background px-4 py-3 text-sentence leading-relaxed wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="entry-field field-sizing-content min-h-[calc(2lh+var(--spacing)*6+2px)] max-h-[calc(5lh+var(--spacing)*6+2px)] w-full min-w-0 resize-none overflow-y-auto rounded-md border border-control-border bg-background px-4 py-3 leading-relaxed wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2"
         />
         <div className="flex flex-wrap justify-between gap-x-4 text-xs text-muted">
           <p id="desk-storage">Saved only in this browser, not uploaded to Dayfold.</p>

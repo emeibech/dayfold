@@ -367,7 +367,8 @@ function VaultEditor({
         <label className="block">
           What sentence would you keep from this day?
           <textarea
-            className={inputClass}
+            data-unsaved-entry={(draft !== undefined && draft !== savedSentence) || undefined}
+            className={`${inputClass} entry-field`}
             rows={3}
             value={draft ?? savedSentence}
             maxLength={sentenceMaxLength}

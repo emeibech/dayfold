@@ -1,6 +1,5 @@
 import { PencilEdit02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Kalam } from 'next/font/google';
 
 import { Button } from '@/components/ui/button';
 import { TimelineLabel } from '@/components/ui/timeline';
@@ -8,12 +7,6 @@ import { formatEntryDate } from '@/utils/diary/entry-date';
 
 import { entryControlId } from './diary-entries';
 import type { ComponentProps, ReactNode } from 'react';
-
-const kalam = Kalam({
-  weight: '400',
-  subsets: ['latin'],
-  variable: '--font-entry',
-});
 
 type TimelineEntryProps = {
   row?: ComponentProps<'li'>;
@@ -66,7 +59,7 @@ export function TimelineEntry({ date, sentence, onEdit, disabled, row, children 
           Edit
         </Button>
         <div className="min-w-0 self-center pl-7 [grid-area:sentence] lg:pl-0">
-          <p className={`${kalam.variable} diary-sentence`}>{sentence}</p>
+          <p className="diary-sentence">{sentence}</p>
           {children}
         </div>
       </article>

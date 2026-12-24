@@ -160,8 +160,21 @@
   }
 
   .diary-sentence {
-    @apply max-w-[48ch] text-reading leading-snug wrap-anywhere;
+    @apply max-w-[48ch] leading-snug wrap-anywhere;
+    font-size: calc(var(--text-reading) * var(--entry-scale));
+  }
+
+  .diary-sentence, .entry-field, .entry-excerpt {
     font-family: var(--font-entry), Georgia, "Times New Roman", serif;
+  }
+
+  .entry-field {
+    font-size: calc(var(--text-sentence) * var(--entry-scale));
+  }
+
+  .entry-excerpt {
+    font-size: calc(var(--text-lg) * var(--entry-scale));
+    line-height: 1.5;
   }
 
   [data-slot="popover-content"] {
